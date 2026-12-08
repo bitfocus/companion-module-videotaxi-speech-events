@@ -187,6 +187,13 @@ export function UpdateFeedbacks(self) {
 			options: [],
 			callback: () => self.state.outputRunning === true,
 		},
+		session_open: {
+			type: 'boolean',
+			name: 'VIDEO.TAXI session open (started, not yet ended; also while paused)',
+			defaultStyle: { bgcolor: C_GREEN, color: C_WHITE },
+			options: [],
+			callback: () => self.state.sessionOpen === true,
+		},
 		output_problem: {
 			type: 'boolean',
 			name: 'Output to vMix/OBS: a target is not reachable',

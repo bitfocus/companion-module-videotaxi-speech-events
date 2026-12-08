@@ -38,8 +38,11 @@ class VideoTaxiSpeechInstance extends InstanceBase {
 			outputRunning: false,
 			outputOk: true,
 			outputTarget: 'vmix',
+			sessionOpen: false, // VIDEO.TAXI session started and not yet ended (pauses included)
+			sessionStartedAt: 0, // its start (ms since epoch, from VIDEO.TAXI), 0 = unknown
 			connected: false,
 		}
+		this.clockTimer = null
 	}
 
 	async init(config) {
@@ -49,9 +52,16 @@ class VideoTaxiSpeechInstance extends InstanceBase {
 		this.updateFeedbacks()
 		this.updatePresets()
 		this.startServer()
+		// Tick the session_duration variable once per second (publish() only
+		// sends values that changed).
+		this.clockTimer = setInterval(() => {
+			if (this.state.sessionOpen && this.state.sessionStartedAt) this.publish()
+		}, 1000)
 	}
 
 	async destroy() {
+		clearInterval(this.clockTimer)
+		this.clockTimer = null
 		this.stopServer()
 	}
 
@@ -249,6 +259,8 @@ class VideoTaxiSpeechInstance extends InstanceBase {
 				if ('outputRunning' in msg) this.state.outputRunning = !!msg.outputRunning
 				if ('outputOk' in msg) this.state.outputOk = msg.outputOk !== false
 				if ('outputTarget' in msg) this.state.outputTarget = String(msg.outputTarget ?? 'vmix')
+				if ('sessionOpen' in msg) this.state.sessionOpen = !!msg.sessionOpen
+				if ('sessionStartedAt' in msg) this.state.sessionStartedAt = Number(msg.sessionStartedAt) || 0
 				this.publish()
 			} else if (msg.type === 'languages') {
 				// Keep only valid { code } entries so a stray null cannot crash a choice builder.
@@ -303,6 +315,8 @@ class VideoTaxiSpeechInstance extends InstanceBase {
 			output_running: this.state.outputRunning,
 			output_ok: this.state.outputOk,
 			output_target: this.state.outputTarget,
+			session_open: this.state.sessionOpen,
+			session_duration: this.sessionDuration(),
 			connected: this.state.connected,
 		}
 
@@ -325,6 +339,17 @@ class VideoTaxiSpeechInstance extends InstanceBase {
 		// output_problem depends on two variables (enabled and ok).
 		if ('output_enabled' in changed && !feedbacks.includes('output_problem')) feedbacks.push('output_problem')
 		if (feedbacks.length) this.checkFeedbacks(...feedbacks)
+	}
+
+	// Session duration as H:MM:SS from the VIDEO.TAXI start time, pauses included
+	// ('' while no session is open).
+	sessionDuration() {
+		if (!this.state.sessionOpen || !this.state.sessionStartedAt) return ''
+		const t = Math.max(0, Math.floor((Date.now() - this.state.sessionStartedAt) / 1000))
+		const h = Math.floor(t / 3600)
+		const m = Math.floor((t % 3600) / 60)
+		const sec = t % 60
+		return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
 	}
 
 	sendCmd(action, value) {

@@ -42,4 +42,5 @@ export const FEEDBACK_DEPS = {
 	output_enabled: 'output_enabled',
 	output_running: 'output_running',
 	output_problem: 'output_ok',
+	session_open: 'session_open',
 }
