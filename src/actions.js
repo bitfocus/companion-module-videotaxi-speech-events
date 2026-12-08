@@ -29,6 +29,10 @@ export function UpdateActions(self) {
 		toggle_send: { name: 'Send start/stop', ...cmd('toggleSend') },
 		send_start: { name: 'Start sending', ...cmd('sendStart') },
 		send_stop: { name: 'Stop sending', ...cmd('sendStop') },
+		session_end: {
+			name: 'End session (closes the VIDEO.TAXI session for good, stops sending first)',
+			...cmd('sessionEnd'),
+		},
 		lang_next: { name: 'Next input language', ...cmd('langNext') },
 		lang_prev: { name: 'Previous input language', ...cmd('langPrev') },
 		set_input_language: {

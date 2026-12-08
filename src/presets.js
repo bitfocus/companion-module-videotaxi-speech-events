@@ -86,9 +86,36 @@ export function UpdatePresets(self) {
 			ICONS.start,
 			'toggle_send',
 			{},
-			[{ feedbackId: 'sending', options: {}, style: active({ text: 'STOPP\n ', png64: ICONS.stop }) }],
+			[
+				// Stopped but the session is still open: resume it (like the popup).
+				{ feedbackId: 'session_open', options: {}, style: { text: 'FORTSETZEN\n ', size: toSize(16) } },
+				{ feedbackId: 'sending', options: {}, style: active({ text: 'STOPP\n ', png64: ICONS.stop, size: toSize(24) }) },
+			],
 			{ size: '24' },
 		),
+		session_clock: tile(
+			'Session duration (since the first start, pauses included)',
+			`Sitzung\n$(${label}:session_duration)`,
+			null,
+			null,
+			{},
+			[],
+			{ alignment: 'center:center', size: '18' },
+		),
+		// Ending is final, so the tile fires only after holding it for 2 seconds.
+		session_end: {
+			type: 'simple',
+			name: 'End session (hold 2 s, like "Sitzung beenden" in VIDEO.TAXI)',
+			style: style('SITZUNG\nBEENDEN\n2 s halten', null, { bgcolor: LAYOUT.liveBg, size: '14', alignment: 'center:center' }),
+			steps: [
+				{
+					down: [],
+					up: [],
+					2000: { options: { runWhileHeld: true }, actions: [{ actionId: 'session_end', options: {} }] },
+				},
+			],
+			feedbacks: [],
+		},
 		session_cycle: tile(
 			'Next delivery session (shows current)',
 			`Session\n$(${label}:session_name)`,
@@ -208,7 +235,7 @@ export function UpdatePresets(self) {
 		{
 			id: 'status',
 			name: 'Status & sending',
-			definitions: ['speech_label', 'live_indicator', 'toggle_send', 'session_cycle'],
+			definitions: ['speech_label', 'live_indicator', 'toggle_send', 'session_cycle', 'session_clock', 'session_end'],
 		},
 		{
 			id: 'languages',

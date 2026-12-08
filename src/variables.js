@@ -22,6 +22,10 @@ export function UpdateVariableDefinitions(self) {
 		output_running: { name: 'Output to vMix/OBS running (true/false)' },
 		output_ok: { name: 'Output to vMix/OBS: all targets reachable (true/false)' },
 		output_target: { name: 'Output target (vmix/obs/obsov)' },
+		session_open: { name: 'VIDEO.TAXI session open: started, not yet ended (true/false)' },
+		session_duration: {
+			name: 'Session duration H:MM:SS since the first start, pauses included ("" = no open session)',
+		},
 	})
 	self.publish()
 }
